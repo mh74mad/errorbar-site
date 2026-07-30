@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 90-day promise — Errorbar</title>
+<meta name="description" content="Exactly what Errorbar guarantees on the monthly plan, for how long, what happens if it is not met, and the two things that would pause it. Written out in full, in plain English.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%230E1216' stroke-width='1.5'%3E%3Cline x1='12' y1='3' x2='12' y2='21'/%3E%3Cline x1='7' y1='3' x2='17' y2='3'/%3E%3Cline x1='7' y1='21' x2='17' y2='21'/%3E%3C/g%3E%3Cline x1='4' y1='13' x2='20' y2='13' stroke='%23C2410C' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0E1216;--paper:#F7F6F2;--graphite:#4A5560;--interval:#C2410C;--interval-ink:#9A340A;
+  --rule:#E4E2DC;--card:#FFFFFF;--sunk:#F1EFE9;--r:12px;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#EDEFF2;--paper:#0E1216;--graphite:#A6B0BC;--interval:#F97316;--interval-ink:#F97316;--rule:#242B34;--card:#151A21;--sunk:#11161C}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17.5px;line-height:1.68;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.nav{display:flex;align-items:center;gap:20px;height:62px;max-width:760px;margin:0 auto;padding:0 24px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.nav .back{margin-left:auto;font-size:15px;color:var(--graphite);text-decoration:none}
+.nav .back:hover{color:var(--ink)}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.03em;line-height:1.14;margin:0 0 16px}
+h2{font-size:clamp(21px,2.7vw,27px);letter-spacing:-.022em;line-height:1.22;margin:48px 0 12px;padding-top:24px;border-top:1px solid var(--rule)}
+p{margin:0 0 1.05em}
+.lede{font-size:19.5px;color:var(--graphite)}
+.top{padding:clamp(44px,6vw,72px) 0 8px}
+.headline{background:var(--card);border:2px solid var(--interval);border-radius:var(--r);padding:26px 28px;margin:28px 0 8px;font-size:19.5px;line-height:1.6}
+.headline p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px}
+li{margin:.55em 0}
+a{color:var(--interval-ink);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2.5px solid var(--interval);outline-offset:3px;border-radius:3px}
+.muted{color:var(--graphite)}
+.small{font-size:14.5px}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:22px 24px;margin:20px 0}
+.box h3{margin:0 0 8px;font-size:18px}
+.box p:last-child{margin-bottom:0}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:16px;min-width:440px}
+th,td{text-align:left;padding:13px 17px;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+th{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--graphite);font-weight:700}
+footer.site{border-top:1px solid var(--rule);margin-top:60px;padding:32px 0 60px;font-size:14.5px;color:var(--graphite)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:9px;font-weight:650;font-size:16px;text-decoration:none;border:1.5px solid var(--interval);background:var(--interval);color:#fff;margin-top:8px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="nav">
+    <a class="brand" href="/" aria-label="Errorbar home">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.5"><line x1="12" y1="3" x2="12" y2="21"/><line x1="7" y1="3" x2="17" y2="3"/><line x1="7" y1="21" x2="17" y2="21"/></g>
+        <line x1="4" y1="13" x2="20" y2="13" stroke="#C2410C" stroke-width="3"/>
+      </svg>
+      errorbar
+    </a>
+    <a class="back" href="/">&larr; Back to the main page</a>
+  </div>
+</header>
+
+<main>
+<div class="wrap top">
+  <h1>The 90-day promise</h1>
+  <p class="lede">Most guarantees in this industry are a sentence that sounds good and then produces an argument.
+    Here is ours written out properly, including the parts that are not in our favour.</p>
+
+  <div class="headline">
+    <p><strong>If, after three months on a monthly plan, the questions we&rsquo;ve been working on aren&rsquo;t naming
+      you more often than they did on day one, your next three months cost nothing.</strong></p>
+    <p class="muted" style="font-size:16px;margin-top:12px">You don&rsquo;t claim it. There&rsquo;s no form and no
+      deadline to remember. We check it ourselves when we write your third monthly report, and if it applies we set
+      your next three invoices to zero before you have to ask.</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+<h2>What counts as &ldquo;naming you more often&rdquo;</h2>
+<p>We compare two numbers, both printed in your reports:</p>
+<div class="scroll">
+  <table>
+    <tbody>
+      <tr><th>Number one</th><td>How often the questions we work on named you, measured on day one, before we did anything.</td></tr>
+      <tr><th>Number two</th><td>How often those same questions named you three months later.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><strong>If number two is higher than number one by any amount at all, the promise is met.</strong> There&rsquo;s no
+  threshold to clear. We could have written this so that a small rise &ldquo;doesn&rsquo;t count&rdquo; because it&rsquo;s
+  within the normal wobble of the measurement, and that would even be the technically correct reading &mdash; but it
+  would read like a company looking for a way out, and we&rsquo;d rather not be that company.</p>
+<p>Both measurements use the same questions, the same AI assistants and the same number of repeats. Nothing gets
+  swapped underneath you.</p>
+
+<h2>What we don&rsquo;t promise</h2>
+<ul>
+  <li><strong>A particular position or ranking.</strong> Ask an AI assistant the same question twice and you get the
+    same list of companies less than one time in a hundred. Anyone promising you a rank is guessing.</li>
+  <li><strong>A particular score.</strong> Same reason.</li>
+  <li><strong>That any specific question will mention you.</strong></li>
+  <li><strong>Money back.</strong> If the promise triggers, you get three months of work free &mdash; not a refund. We
+    keep working; that&rsquo;s the remedy. If you&rsquo;d rather cancel than take the free months, that&rsquo;s
+    entirely your call, but there&rsquo;s no cash payment.</li>
+</ul>
+
+<h2>The two things that would pause it</h2>
+<p>Both of these are told to you <em>in the month they happen</em>, in your monthly report. Neither gets produced for
+  the first time at the moment you&rsquo;d be claiming.</p>
+
+<div class="box">
+  <h3>1. Somebody has to actually publish the pages we write</h3>
+  <p>We write the pages; you or your agency put them on your website. If less than half of what we send in a month
+    is still unpublished after 30 days, that month doesn&rsquo;t count towards the 90 days, and we say so in that
+    month&rsquo;s report. The clock starts again when publishing does.</p>
+  <p class="muted small" style="margin-top:10px">This isn&rsquo;t us being difficult. If nothing gets published, the
+    questions we&rsquo;re working on can&rsquo;t move, and you&rsquo;d have paid us to measure your own publishing
+    backlog. We ask about this before you start, and if publishing is genuinely hard for you right now we shift the
+    work towards fixing your listings on other people&rsquo;s websites instead &mdash; which we do ourselves and
+    which needs nothing from you. On that arrangement this condition never applies to you at all.</p>
+</div>
+
+<div class="box">
+  <h3>2. The list of questions has to stay still</h3>
+  <p>If you change what you sell, or ask us to swap questions in or out, then day one moves to the day of that change
+    and the three months restart. We&rsquo;ll tell you that at the time, not later.</p>
+</div>
+
+<p>Nothing else pauses it. A platform-wide change, an AI company swapping in a new model, a competitor going on a
+  spending spree, or simply a bad quarter for us &mdash; all of those are our problem, not yours.</p>
+
+<h2>The $490 audit has its own, different promise</h2>
+<div class="box">
+  <p><strong>Your report arrives within 48 hours of you approving the question list, or you pay nothing.</strong> If we
+    miss that, we refund the $490 in full and you keep the report anyway.</p>
+</div>
+<p>Notice what that promise is about: delivery, not findings. We won&rsquo;t promise that an audit finds problems. An
+  audit that comes back saying &ldquo;you&rsquo;re in reasonable shape, here are three small things&rdquo; is a
+  perfectly good outcome and you still got what you paid for. A company that guarantees it will find something wrong
+  has given itself a reason to find something wrong.</p>
+
+<h2>Why we can afford to write it this generously</h2>
+<p>Honesty about our own numbers, since we ask you to trust our numbers about you: three free months on the $1,490
+  plan means giving up $4,470 of revenue, but only costs us about $126 in actual computing. The promise costs us
+  real income and almost no cash. That&rsquo;s exactly why we can write it in a way that doesn&rsquo;t need
+  defending, and why the trigger is &ldquo;did it go up at all&rdquo; rather than something we could argue about.</p>
+
+<h2>Where else you&rsquo;ll see this</h2>
+<p>The short version is on our pricing page. The full version is this page. We restate it in your welcome email and
+  on the first page of your day-one report, so it&rsquo;s in front of you at the moment the ninety days start rather
+  than only at the moment you&rsquo;d want to use it.</p>
+<p>If this page and anything else we&rsquo;ve said ever disagree, this page is the promise we&rsquo;ll honour.</p>
+
+<h2>Want to see where you stand first?</h2>
+<p>The free check takes about a minute, needs no card, and uses your real company against a live AI assistant.</p>
+<p><a class="btn" href="/#free">Run the free check &rarr;</a></p>
+
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p style="margin:0"><a href="/">Back to the main page</a> &nbsp;&middot;&nbsp; <a href="/method.html" data-page="method">The full methodology</a> &nbsp;&middot;&nbsp; <a href="/#pricing">Pricing</a></p>
+    <p style="margin:12px 0 0">&copy; 2026 Errorbar &mdash; every number, with its error bar.</p>
+  </div>
+</footer>
+
+<script>
+var PAGE_SUFFIX = ".html";
+(function () {
+  if (PAGE_SUFFIX === '.html') return;
+  var links = document.querySelectorAll('a[data-page]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].setAttribute('href', '/' + links[i].getAttribute('data-page') + PAGE_SUFFIX);
+  }
+})();
+</script>
+</body>
+</html>

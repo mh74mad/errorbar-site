@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The full methodology — Errorbar</title>
+<meta name="description" content="Exactly how Errorbar measures whether AI assistants recommend your software: sample sizes, the confidence interval formula, the significance test, the control group design, and what we cannot measure.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%230E1216' stroke-width='1.5'%3E%3Cline x1='12' y1='3' x2='12' y2='21'/%3E%3Cline x1='7' y1='3' x2='17' y2='3'/%3E%3Cline x1='7' y1='21' x2='17' y2='21'/%3E%3C/g%3E%3Cline x1='4' y1='13' x2='20' y2='13' stroke='%23C2410C' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0E1216;--paper:#F7F6F2;--graphite:#4A5560;--interval:#C2410C;--interval-ink:#9A340A;
+  --rule:#E4E2DC;--card:#FFFFFF;--sunk:#F1EFE9;--r:12px;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#EDEFF2;--paper:#0E1216;--graphite:#A6B0BC;--interval:#F97316;--interval-ink:#F97316;--rule:#242B34;--card:#151A21;--sunk:#11161C}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+[id]{scroll-margin-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.68;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:0 24px}
+header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.nav{display:flex;align-items:center;gap:20px;height:62px;max-width:820px;margin:0 auto;padding:0 24px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.nav .back{margin-left:auto;font-size:15px;color:var(--graphite);text-decoration:none}
+.nav .back:hover{color:var(--ink)}
+h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.03em;line-height:1.14;margin:0 0 16px}
+h2{font-size:clamp(23px,3vw,29px);letter-spacing:-.022em;line-height:1.2;margin:52px 0 14px;padding-top:26px;border-top:1px solid var(--rule)}
+h3{font-size:19px;line-height:1.3;margin:30px 0 8px}
+p{margin:0 0 1.05em}
+.lede{font-size:19.5px;color:var(--graphite);max-width:62ch}
+.top{padding:clamp(44px,6vw,72px) 0 8px}
+.plain{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--interval);border-radius:0 var(--r) var(--r) 0;padding:20px 24px;margin:22px 0}
+.plain p{margin:0}
+.plain b{display:block;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--interval-ink);margin-bottom:6px}
+.f{font-family:var(--mono);background:var(--sunk);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;font-size:15px;overflow-x:auto;margin:18px 0;line-height:1.7}
+code{font-family:var(--mono);font-size:.92em;background:var(--sunk);padding:1px 5px;border-radius:4px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);margin:22px 0}
+table{width:100%;border-collapse:collapse;font-size:15.5px;min-width:520px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+th{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--graphite);font-weight:700}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+a{color:var(--interval-ink);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2.5px solid var(--interval);outline-offset:3px;border-radius:3px}
+ul,ol{padding-left:22px}
+li{margin:.5em 0}
+.muted{color:var(--graphite)}
+.small{font-size:14.5px}
+.toc{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:20px 24px;margin:32px 0 0}
+.toc ol{margin:0;padding-left:20px}
+.toc li{margin:.35em 0}
+footer.site{border-top:1px solid var(--rule);margin-top:64px;padding:32px 0 60px;font-size:14.5px;color:var(--graphite)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:9px;font-weight:650;font-size:16px;text-decoration:none;border:1.5px solid var(--interval);background:var(--interval);color:#fff;margin-top:8px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="nav">
+    <a class="brand" href="/" aria-label="Errorbar home">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.5"><line x1="12" y1="3" x2="12" y2="21"/><line x1="7" y1="3" x2="17" y2="3"/><line x1="7" y1="21" x2="17" y2="21"/></g>
+        <line x1="4" y1="13" x2="20" y2="13" stroke="#C2410C" stroke-width="3"/>
+      </svg>
+      errorbar
+    </a>
+    <a class="back" href="/">&larr; Back to the main page</a>
+  </div>
+</header>
+
+<main>
+<div class="wrap top">
+  <h1>The full methodology</h1>
+  <p class="lede">This page is the technical detail behind everything on the main page. It exists so you, or
+    anyone you ask to check our work, can see exactly what we do and where it stops being reliable.</p>
+
+  <div class="plain">
+    <b>You don&rsquo;t need this page to buy</b>
+    <p>The main page says everything a buyer needs, in ordinary English. This page is for the person who wants
+      to verify the working &mdash; a data-minded colleague, a sceptical CFO, or you on a slow afternoon. Nothing
+      here contradicts the main page; it just shows the arithmetic underneath it.</p>
+  </div>
+
+  <div class="toc">
+    <strong>On this page</strong>
+    <ol>
+      <li><a href="#what">What we actually measure</a></li>
+      <li><a href="#sizes">Sample sizes, per tier</a></li>
+      <li><a href="#engines">Which engines, which models</a></li>
+      <li><a href="#prompts">How the question set is built</a></li>
+      <li><a href="#counting">How a mention is counted</a></li>
+      <li><a href="#ci">The confidence interval, and why we print it</a></li>
+      <li><a href="#control">The control group and attribution</a></li>
+      <li><a href="#sig">The significance test</a></li>
+      <li><a href="#errors">How factual errors are verified</a></li>
+      <li><a href="#limits">What we cannot measure</a></li>
+      <li><a href="#sources">Sources for every statistic we quote</a></li>
+    </ol>
+  </div>
+</div>
+
+<div class="wrap">
+
+<h2 id="what">1. What we actually measure</h2>
+<p>One number, called <strong>share of answers</strong>: out of all the answers we collected, the percentage in
+  which your brand name appears at least once.</p>
+<div class="plain">
+  <b>In plain English</b>
+  <p>Out of every 100 answers an AI assistant gives to your buyers&rsquo; questions, how many mention you at all.</p>
+</div>
+<p>It is deliberately <em>not</em> a ranking and not a position. Ranking would imply a stable ordering that these
+  systems do not have. Share of answers is a proportion, which is a quantity that can be estimated with a stated
+  error and compared over time.</p>
+
+<h2 id="sizes">2. Sample sizes, per tier</h2>
+<p>A sample here is one complete answer from one engine to one question. Every raw answer is stored and supplied
+  with the report.</p>
+<div class="scroll">
+  <table>
+    <caption class="small muted" style="caption-side:bottom;padding:10px 16px;text-align:left">Control prompts are held back and never worked on. They are measured with identical settings.</caption>
+    <thead>
+      <tr><th>Tier</th><th class="r">Questions</th><th class="r">Held back</th><th class="r">Engines</th><th class="r">Samples each</th><th class="r">Answers / run</th><th class="r">Control answers</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Free check</td><td class="r">3</td><td class="r">0</td><td class="r">1</td><td class="r">1</td><td class="r">3</td><td class="r">&mdash;</td></tr>
+      <tr><td>AI Answer Audit ($490)</td><td class="r">40</td><td class="r">0</td><td class="r">3</td><td class="r">5</td><td class="r">600</td><td class="r">&mdash;</td></tr>
+      <tr><td>Monthly plan ($1,490/mo)</td><td class="r">60</td><td class="r">15</td><td class="r">3</td><td class="r">5</td><td class="r">900</td><td class="r">225</td></tr>
+      <tr><td>Larger monthly plan ($2,490/mo)</td><td class="r">120</td><td class="r">30</td><td class="r">4</td><td class="r">5</td><td class="r">2,400</td><td class="r">600</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The free check is explicitly not a measurement and we say so on its result. Three answers cannot support a
+  percentage, so it reports individual answers rather than a number. Anyone quoting a percentage from three
+  samples is misleading you, including us.</p>
+
+<h2 id="engines">3. Which engines, which models</h2>
+<p>Every engine is queried through its official developer interface with web search or grounding enabled. We do
+  not scrape the consumer applications.</p>
+<div class="scroll">
+  <table>
+    <thead><tr><th>Engine</th><th>How we call it</th><th>Grounding</th></tr></thead>
+    <tbody>
+      <tr><td>ChatGPT</td><td>OpenAI Responses API, GPT-5</td><td>Web search tool enabled</td></tr>
+      <tr><td>Perplexity</td><td>Perplexity Chat Completions, Sonar</td><td>Native, always on</td></tr>
+      <tr><td>Google</td><td>Gemini 3 Flash, generateContent</td><td>Google Search grounding enabled</td></tr>
+      <tr><td>Claude</td><td>Anthropic Messages API, Claude Sonnet 5 &mdash; larger monthly plan only</td><td>Web search tool enabled</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The model version in use is printed on every report, because a provider changing model changes the answers,
+  and a month-to-month comparison across a model change needs to be labelled as such rather than silently
+  attributed to our work.</p>
+<p><strong>Why the developer interface and not the app.</strong> Two reasons, and one of them is a limitation we
+  have to own. First, it is reproducible: the same call can be re-run by you or by anyone auditing us. Second,
+  scraping the consumer apps would breach those providers&rsquo; terms, which would make the method unpublishable
+  &mdash; and an unpublishable method is the thing this company exists to be an alternative to. The limitation:
+  answers from the developer interface can differ from what a person sees typing into the consumer app. We state
+  this on every report rather than hoping nobody asks.</p>
+
+<h2 id="prompts">4. How the question set is built</h2>
+<p>Questions are drawn from four families, in a fixed proportion, so the set cannot be quietly stacked with
+  questions you were always going to win:</p>
+<ul>
+  <li><strong>Category questions</strong> &mdash; &ldquo;best X software for Y&rdquo;, &ldquo;top X tools 2026&rdquo;.</li>
+  <li><strong>Alternative questions</strong> &mdash; &ldquo;alternatives to [named competitor]&rdquo;. These are where
+    most B2B companies are invisible, and they catch a buyer at the exact moment they are shopping.</li>
+  <li><strong>Fit questions</strong> &mdash; &ldquo;is X good for a 50-person company&rdquo;, &ldquo;X for regulated
+    industries&rdquo;.</li>
+  <li><strong>Commercial questions</strong> &mdash; pricing, contracts, integrations, migration.</li>
+</ul>
+<p>The set deliberately includes questions you are expected to lose. A set assembled only from flattering questions
+  produces a high number that measures nothing. You see and approve the full list before any measurement is run,
+  and the complete list is printed in the report so a later reader can judge whether it was fair.</p>
+
+<h2 id="counting">5. How a mention is counted</h2>
+<p>Counting is deterministic &mdash; a regular expression, not a model judgement &mdash; because the headline number
+  has to be reproducible from the stored answers by anyone who wants to check it.</p>
+<div class="f">whole-word, case-insensitive match on the brand name or a declared alias
+regex: (^|[^\w])&lt;escaped brand or alias&gt;(?=$|[^\w])</div>
+<p>Aliases are declared up front and printed in the report (for example a company called &ldquo;Northlight
+  Analytics&rdquo; also matching &ldquo;Northlight&rdquo;). We also record:</p>
+<ul>
+  <li><strong>Position of first mention</strong>, as a fraction of the answer&rsquo;s length. Being named in the
+    first sentence is worth more than being named in a footnote.</li>
+  <li><strong>Cited domains</strong>, from both the URLs in the answer text and any structured citation list the
+    API returns.</li>
+  <li><strong>Ghost citations</strong> &mdash; your own domain cited as a source while your brand is never named in
+    the answer. You informed the model; a competitor collected the recommendation.</li>
+</ul>
+
+<h2 id="ci">6. The confidence interval, and why we print it</h2>
+<p>Share of answers is an estimate from a sample, so it carries an error. We report a 95% Wald interval for a
+  proportion:</p>
+<div class="f">p ± 1.96 × √( p(1−p) / n )
+
+p = hits / n          n = number of answers collected
+reported in percentage points, rounded to one decimal place</div>
+<div class="plain">
+  <b>In plain English</b>
+  <p>&ldquo;You were named in 27.7% of answers, give or take 5&rdquo; means: if we ran the whole measurement again
+    from scratch, we would expect the answer to land between roughly 23 and 33 nineteen times out of twenty. It is
+    not a margin of doubt about whether we counted correctly &mdash; it is the normal wobble of a machine that never
+    answers the same way twice.</p>
+</div>
+<p>At our sample sizes the interval is typically ±2 to ±3 percentage points on the retainer and ±3 to ±5 on a
+  single audit, widest when the share is near 50%. It is printed beside every figure in every report. A month-over-month
+  change smaller than the interval is reported as &ldquo;no detectable change&rdquo;, not as progress.</p>
+<p><strong>Why Wald and not Wilson.</strong> Wald is the interval most readers can reproduce with a calculator,
+  which matters more here than the last fraction of accuracy. It is known to behave poorly at very small samples
+  or shares close to 0% or 100%; at n = 600 and n = 900 with typical shares of 5&ndash;60% it is well within its
+  reliable range. Where a share is below 5%, the report states the raw count instead of leaning on the interval.</p>
+
+<h2 id="control">7. The control group and attribution</h2>
+<p>This is the part of the method no competitor in this category currently publishes, and it is the reason the
+  company exists.</p>
+<p>On the monthly plans, a set of buying questions is chosen at the start and <strong>never worked on</strong>. No
+  page is written for them, no listing is corrected because of them, nothing about them is optimised. They are
+  measured every month with identical settings alongside the questions we do work on.</p>
+<div class="f">attributable movement = (treated after − treated before) − (control after − control before)</div>
+<div class="plain">
+  <b>In plain English</b>
+  <p>Both sets of questions live through the same platform updates and the same random noise. So if the questions
+    we worked on went up 12 and the untouched ones went up 2, the honest claim is 10 &mdash; not 12. And if both went
+    up the same amount, the honest claim is nothing, which is what the report says.</p>
+</div>
+<p>The control set is chosen to be comparable in kind, not cherry-picked: it is drawn from the same four question
+  families in the same proportions, and its composition is printed in the report. It is fixed for the life of the
+  engagement. If a client asks to move a control question into the worked set, the baseline resets and the report
+  says so.</p>
+
+<h2 id="sig">8. The significance test</h2>
+<p>To decide whether a movement is bigger than noise we use a two-proportion z-test against the pooled proportion:</p>
+<div class="f">p̂ = (hits_A + hits_B) / (n_A + n_B)
+SE = √( p̂(1−p̂) × (1/n_A + 1/n_B) )
+z  = (p_A − p_B) / SE
+
+|z| ≥ 1.96  →  the difference is larger than we would expect from noise alone
+|z| &lt; 1.96  →  reported as "within noise — not attributable"</div>
+<p>In the worked example on the main page, treated share moved from 15.7% to 27.7% with z = 3.57, which is above
+  the 1.96 threshold. The verdict wording in every report is generated from this test, not written by hand, so a
+  disappointing month cannot be quietly re-described as a good one.</p>
+
+<h2 id="errors">9. How factual errors are verified</h2>
+<p>An AI assistant saying something wrong about you is only useful if it is genuinely wrong. Every claimed error
+  goes through three steps:</p>
+<ol>
+  <li><strong>Extract.</strong> A model pulls checkable factual claims about your company out of the stored answers
+    &mdash; pricing, features, ownership, integrations, availability.</li>
+  <li><strong>Verify against your own site.</strong> Each claim is checked against your live pages, which are the
+    authority on your own pricing and features.</li>
+  <li><strong>Label honestly.</strong> Each claim is marked <code>confirmed wrong</code>, <code>confirmed correct</code>
+    or <code>could not verify</code>. Anything we cannot settle is reported as unverified rather than counted as an
+    error. Inflating the error count would be the easiest way to make this report look more valuable than it is,
+    which is exactly why the label exists.</li>
+</ol>
+
+<h2 id="limits">10. What we cannot measure, and will not claim</h2>
+<ul>
+  <li><strong>We cannot measure what a specific person saw.</strong> Answers vary by account, location, chat history
+    and time. We measure an aggregate, not an individual&rsquo;s experience.</li>
+  <li><strong>We cannot attribute revenue.</strong> Being named more often is not a pipeline number, and we will not
+    invent a conversion rate to make it look like one.</li>
+  <li><strong>We cannot promise a position.</strong> Fewer than 1 in 100 identical repeated questions return the same
+    list of brands. Anyone guaranteeing a rank in this category is guessing.</li>
+  <li><strong>We cannot control the platforms.</strong> Between 40% and 60% of the websites an AI cites change within
+    a single month. That churn is the single biggest source of month-to-month movement, which is precisely why the
+    untouched control set exists.</li>
+  <li><strong>Developer-interface answers are not app answers.</strong> Stated above, stated on every report.</li>
+  <li><strong>The free check proves nothing statistically.</strong> Three answers is an illustration, not evidence,
+    and it is labelled that way on its own result.</li>
+</ul>
+
+<h2 id="sources">11. Sources for every statistic we quote</h2>
+<div class="scroll">
+  <table>
+    <thead><tr><th>Claim on our site</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>51% of B2B software buyers start research in an AI assistant, up from 29%; 69% chose a different vendor because of a chatbot; 64% often encounter inaccurate AI recommendations</td><td>G2, survey of 1,076 B2B software buyers, 2026</td></tr>
+      <tr><td>AI assistants send roughly 0.3% of web referral traffic (about 3 visits in 1,000)</td><td>SparkToro clickstream analysis, 2026</td></tr>
+      <tr><td>Only about 12% of URLs cited in AI answers rank in Google&rsquo;s top 10 for the same query; around 8% for ChatGPT</td><td>Ahrefs, study of 15,000 queries, 2026</td></tr>
+      <tr><td>Fewer than 1 in 100 identical repeated prompts return the same list of brands</td><td>Fishkin &amp; O&rsquo;Donnell, 2,961-prompt consistency study, 2026</td></tr>
+      <tr><td>Around 63% of B2B buyers using AI assistants are on ChatGPT</td><td>G2, 2026, same survey</td></tr>
+      <tr><td>40&ndash;60% of cited domains change within a single month</td><td>Cited-source churn analysis, 2026</td></tr>
+      <tr><td>Competitor prices: $1,500&ndash;$4,000/mo (AI Advantage Agency), $3,400&ndash;$4,900 (OutreachBloom), from $3,000 (WebFX), $1,500/$3,000 (Intleacht), from $1,500 (Acromatico)</td><td>Each company&rsquo;s own published pricing page, fetched 28 July 2026</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="small muted">Full URLs and access dates for every source are listed in the market research document supplied
+  with every audit. If you want that document before buying anything, ask and we will send it.</p>
+
+<h2 id="next">Still want to see it on your own company?</h2>
+<p>The free check takes about a minute, needs no card, and uses your real company against a live AI assistant.</p>
+<p><a class="btn" href="/#free">Run the free check &rarr;</a></p>
+
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p style="margin:0"><a href="/">Back to the main page</a> &nbsp;&middot;&nbsp; <a href="/guarantee.html" data-page="guarantee">The 90-day promise</a> &nbsp;&middot;&nbsp; <a href="/sample-report.html" data-page="sample-report">Sample report</a></p>
+    <p style="margin:12px 0 0">&copy; 2026 Errorbar &mdash; every number, with its error bar.</p>
+  </div>
+</footer>
+
+<script>
+// The Worker serves extensionless URLs; the static mirror serves .html files.
+// build.js rewrites PAGE_SUFFIX for the Worker build so no link takes a redirect.
+var PAGE_SUFFIX = ".html";
+(function () {
+  if (PAGE_SUFFIX === '.html') return;
+  var links = document.querySelectorAll('a[data-page]');
+  for (var i = 0; i < links.length; i++) {
+    links[i].setAttribute('href', '/' + links[i].getAttribute('data-page') + PAGE_SUFFIX);
+  }
+})();
+</script>
+</body>
+</html>

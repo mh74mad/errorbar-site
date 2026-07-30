@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Errorbar</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%230E1216' stroke-width='1.5'%3E%3Cline x1='12' y1='3' x2='12' y2='21'/%3E%3Cline x1='7' y1='3' x2='17' y2='3'/%3E%3Cline x1='7' y1='21' x2='17' y2='21'/%3E%3C/g%3E%3Cline x1='4' y1='13' x2='20' y2='13' stroke='%23C2410C' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0E1216; --paper:#F7F6F2; --graphite:#4A5560; --interval:#C2410C;
+  --interval-ink:#9A340A; --rule:#E4E2DC; --card:#FFFFFF;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#EDEFF2;--paper:#0E1216;--graphite:#A6B0BC;--interval:#F97316;--interval-ink:#F97316;--rule:#242B34;--card:#151A21}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:56px 24px 80px}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.015em;margin-bottom:36px}
+h1{font-size:clamp(28px,5vw,38px);line-height:1.15;letter-spacing:-.022em;margin:0 0 14px}
+.lede{font-size:19px;color:var(--graphite);margin:0 0 28px}
+p{margin:.85em 0;color:var(--graphite)}
+strong{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:26px;margin:26px 0}
+ol{padding-left:20px}
+ol li{margin:.6em 0;color:var(--graphite)}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid var(--rule);color:var(--ink);transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--interval);border-color:var(--interval);color:#fff}
+.btn-primary:hover{box-shadow:0 4px 14px rgba(194,65,12,.28)}
+label{display:block;font-weight:600;margin:22px 0 6px;color:var(--ink);font-size:15px}
+.hint{font-size:14px;color:var(--graphite);margin:0 0 8px;font-weight:400}
+input[type=text],textarea{width:100%;padding:11px 13px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:88px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--interval);outline-offset:1px}
+.status{font-family:var(--mono);font-size:15px}
+.muted{color:var(--graphite);font-size:14px}
+footer{border-top:1px solid var(--rule);margin-top:44px;padding-top:20px;font-size:14px;color:var(--graphite)}
+a{color:var(--interval-ink)}
+:focus-visible{outline:2.5px solid var(--interval);outline-offset:3px;border-radius:3px}
+h2{font-size:21px;letter-spacing:-.02em;margin:34px 0 10px}
+h3{font-size:17.5px;margin:0 0 6px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.fields{grid-template-columns:1fr}}
+.fields label{margin-top:0}
+input[type=email]{width:100%;padding:11px 13px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+button.btn{font:inherit;font-weight:600;cursor:pointer;appearance:none;-webkit-appearance:none}
+button.btn[disabled]{opacity:.55;cursor:progress}
+.provider{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 18px;border:1px solid var(--rule);
+  border-radius:9px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:16px;margin-bottom:10px;
+  transition:border-color .12s ease,transform .12s ease}
+.provider:hover{border-color:var(--graphite);transform:translateY(-1px)}
+.provider svg{flex-shrink:0}
+.or{display:flex;align-items:center;gap:14px;color:var(--graphite);font-size:14px;margin:22px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
+.rline{display:flex;gap:11px;align-items:flex-start;margin-bottom:14px;font-size:16px}
+.rdot{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  margin-top:3px;font-size:13px;font-weight:700;color:#fff}
+.rdot.yes{background:#166534}
+.rdot.no{background:var(--interval)}
+.rquote{display:block;font-size:14.5px;color:var(--graphite);border-left:2px solid var(--rule);padding-left:12px;margin-top:6px;line-height:1.55}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--interval);border-radius:0 10px 10px 0;padding:18px 20px;margin:22px 0}
+.note p:last-child{margin-bottom:0}
+.note b{display:block;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--interval-ink);margin-bottom:6px;font-weight:700}
+.plan{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--rule)}
+.plan:last-child{border-bottom:none}
+.plan .p{font-weight:700;font-size:18px;white-space:nowrap;font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="1.5"><line x1="12" y1="3" x2="12" y2="21"/><line x1="7" y1="3" x2="17" y2="3"/><line x1="7" y1="21" x2="17" y2="21"/></g>
+      <line x1="4" y1="13" x2="20" y2="13" stroke="#C2410C" stroke-width="3"/>
+    </svg>
+    errorbar
+  </a>
+  <h1>Sign in</h1>
+  <p class="lede">You do not need an account to run the free check or to buy an audit. An account just keeps your orders and reports in one place.</p>
+  
+  <div id="providers">
+    <a class="provider" id="p-google" href="/api/auth/google" hidden>
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24c0-1.6-.1-2.7-.4-3.9H24v7.1h12c-.2 1.9-1.5 4.7-4.4 6.6l6.8 5.3C42.4 35.4 45 30.2 45 24z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.8-5.3c-1.9 1.3-4.4 2.2-7.7 2.2-5.9 0-10.9-3.9-12.7-9.2l-7 5.4C7.9 41 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.3 28.4c-.5-1.4-.8-2.9-.8-4.4s.3-3 .8-4.4l-7-5.4C3.1 17.1 2 20.4 2 24s1.1 6.9 2.3 9.8l7-5.4z"/><path fill="#EA4335" d="M24 10.5c4.2 0 7 1.8 8.6 3.3l6.3-6.1C35 4.1 29.9 2 24 2 15.4 2 7.9 7 4.3 14.2l7 5.4C13.1 14.4 18.1 10.5 24 10.5z"/></svg>
+      Continue with Google
+    </a>
+    <a class="provider" id="p-microsoft" href="/api/auth/microsoft" hidden>
+      <svg width="18" height="18" viewBox="0 0 23 23" aria-hidden="true"><path fill="#F25022" d="M1 1h10v10H1z"/><path fill="#7FBA00" d="M12 1h10v10H12z"/><path fill="#00A4EF" d="M1 12h10v10H1z"/><path fill="#FFB900" d="M12 12h10v10H12z"/></svg>
+      Continue with Microsoft
+    </a>
+    <div class="or" id="or-row" hidden>or</div>
+  </div>
+
+  <form id="mailform">
+    <label for="email">Your email address</label>
+    <p class="hint">We send you a link. No password to choose, and none for us to lose.</p>
+    <input type="email" id="email" placeholder="you@company.com" autocomplete="email" required maxlength="160">
+    <p style="margin:16px 0 0;font-size:15px;color:var(--graphite)">
+      <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;cursor:pointer">
+        <input type="checkbox" id="marketing" style="margin-top:5px;width:auto;flex-shrink:0">
+        <span>Send me the occasional email about what AI assistants are doing to B2B software buying.
+          Perhaps twice a month, and one click to stop.</span>
+      </label>
+    </p>
+    <p style="margin-top:22px"><button class="btn btn-primary" type="submit" id="go">Email me a sign-in link</button></p>
+  </form>
+
+  <p class="status" id="status" hidden aria-live="polite"></p>
+  <footer>Questions at any point: <a href="mailto:mh74mad.al1@gmail.com">mh74mad.al1@gmail.com</a></footer>
+</div>
+<script>
+var API_BASE = "";
+var HAS_API = false;
+var PAGE_SUFFIX = ".html";
+var CONTACT_EMAIL = "mh74mad.al1@gmail.com";
+(function () {
+  var form = document.getElementById('mailform');
+  var btn = document.getElementById('go');
+  var status = document.getElementById('status');
+
+  function say(msg) { status.hidden = false; status.innerHTML = msg; }
+
+  if (!HAS_API) {
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    btn.disabled = true;
+    say('Accounts are being switched on and are not live on this address yet. You do not need one to run ' +
+        'the free check or to buy an audit. Anything urgent: <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.');
+    return;
+  }
+
+  // Only offer a provider that is actually connected. A "Continue with Google"
+  // button that leads to an apology is worse than no button.
+  fetch((API_BASE || '') + '/api/auth/providers')
+    .then(function (r) { return r.json(); })
+    .then(function (p) {
+      var any = false;
+      ['google', 'microsoft'].forEach(function (name) {
+        if (!p[name]) return;
+        var el = document.getElementById('p-' + name);
+        el.href = (API_BASE || '') + '/api/auth/' + name;
+        el.hidden = false;
+        any = true;
+      });
+      if (any) document.getElementById('or-row').hidden = false;
+    })
+    .catch(function () {});
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    if (!email) { say('Please enter your email address.'); return; }
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Sending…';
+
+    fetch((API_BASE || '') + '/api/auth/email', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: email, marketing: document.getElementById('marketing').checked })
+    })
+      .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (res) {
+        btn.disabled = false;
+        btn.textContent = 'Send another link';
+        if (!res.ok || res.body.error) { say(res.body.error || 'That did not work. Please try again.'); return; }
+        say(res.body.message);
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'Try again';
+        say('We could not reach the sign-in service. Please try again in a moment.');
+      });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI visibility check — Errorbar</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%230E1216' stroke-width='1.5'%3E%3Cline x1='12' y1='3' x2='12' y2='21'/%3E%3Cline x1='7' y1='3' x2='17' y2='3'/%3E%3Cline x1='7' y1='21' x2='17' y2='21'/%3E%3C/g%3E%3Cline x1='4' y1='13' x2='20' y2='13' stroke='%23C2410C' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0E1216; --paper:#F7F6F2; --graphite:#4A5560; --interval:#C2410C;
+  --interval-ink:#9A340A; --rule:#E4E2DC; --card:#FFFFFF;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#EDEFF2;--paper:#0E1216;--graphite:#A6B0BC;--interval:#F97316;--interval-ink:#F97316;--rule:#242B34;--card:#151A21}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:56px 24px 80px}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-.015em;margin-bottom:36px}
+h1{font-size:clamp(28px,5vw,38px);line-height:1.15;letter-spacing:-.022em;margin:0 0 14px}
+.lede{font-size:19px;color:var(--graphite);margin:0 0 28px}
+p{margin:.85em 0;color:var(--graphite)}
+strong{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:26px;margin:26px 0}
+ol{padding-left:20px}
+ol li{margin:.6em 0;color:var(--graphite)}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid var(--rule);color:var(--ink);transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--interval);border-color:var(--interval);color:#fff}
+.btn-primary:hover{box-shadow:0 4px 14px rgba(194,65,12,.28)}
+label{display:block;font-weight:600;margin:22px 0 6px;color:var(--ink);font-size:15px}
+.hint{font-size:14px;color:var(--graphite);margin:0 0 8px;font-weight:400}
+input[type=text],textarea{width:100%;padding:11px 13px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:88px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--interval);outline-offset:1px}
+.status{font-family:var(--mono);font-size:15px}
+.muted{color:var(--graphite);font-size:14px}
+footer{border-top:1px solid var(--rule);margin-top:44px;padding-top:20px;font-size:14px;color:var(--graphite)}
+a{color:var(--interval-ink)}
+:focus-visible{outline:2.5px solid var(--interval);outline-offset:3px;border-radius:3px}
+h2{font-size:21px;letter-spacing:-.02em;margin:34px 0 10px}
+h3{font-size:17.5px;margin:0 0 6px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.fields{grid-template-columns:1fr}}
+.fields label{margin-top:0}
+input[type=email]{width:100%;padding:11px 13px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+button.btn{font:inherit;font-weight:600;cursor:pointer;appearance:none;-webkit-appearance:none}
+button.btn[disabled]{opacity:.55;cursor:progress}
+.provider{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 18px;border:1px solid var(--rule);
+  border-radius:9px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:16px;margin-bottom:10px;
+  transition:border-color .12s ease,transform .12s ease}
+.provider:hover{border-color:var(--graphite);transform:translateY(-1px)}
+.provider svg{flex-shrink:0}
+.or{display:flex;align-items:center;gap:14px;color:var(--graphite);font-size:14px;margin:22px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
+.rline{display:flex;gap:11px;align-items:flex-start;margin-bottom:14px;font-size:16px}
+.rdot{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  margin-top:3px;font-size:13px;font-weight:700;color:#fff}
+.rdot.yes{background:#166534}
+.rdot.no{background:var(--interval)}
+.rquote{display:block;font-size:14.5px;color:var(--graphite);border-left:2px solid var(--rule);padding-left:12px;margin-top:6px;line-height:1.55}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--interval);border-radius:0 10px 10px 0;padding:18px 20px;margin:22px 0}
+.note p:last-child{margin-bottom:0}
+.note b{display:block;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--interval-ink);margin-bottom:6px;font-weight:700}
+.plan{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--rule)}
+.plan:last-child{border-bottom:none}
+.plan .p{font-weight:700;font-size:18px;white-space:nowrap;font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="/">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="1.5"><line x1="12" y1="3" x2="12" y2="21"/><line x1="7" y1="3" x2="17" y2="3"/><line x1="7" y1="21" x2="17" y2="21"/></g>
+      <line x1="4" y1="13" x2="20" y2="13" stroke="#C2410C" stroke-width="3"/>
+    </svg>
+    errorbar
+  </a>
+  <h1>Does AI recommend you?</h1>
+  <p class="lede">Type in your company and we will ask three real buying questions in your category to a live AI assistant, right now, and show you who it names. Free, about a minute, no card and no call.</p>
+  
+  <form id="snapform" novalidate>
+    <div class="fields">
+      
+    <div>
+      <label for="sc-company">Your company name</label>
+      <input type="text" id="sc-company" autocomplete="organization" placeholder="Northlight Analytics" maxlength="160">
+    </div>
+      
+    <div>
+      <label for="sc-domain">Your website</label>
+      <input type="text" id="sc-domain" autocomplete="url" inputmode="url" placeholder="northlight.com" maxlength="160">
+    </div>
+      
+    <div>
+      <label for="sc-category">What you sell <span class="hint" style="display:inline;font-weight:400">in your own words</span></label>
+      <input type="text" id="sc-category"  placeholder="product analytics software" maxlength="160">
+    </div>
+      
+    <div>
+      <label for="sc-competitors">A competitor or two <span class="hint" style="display:inline;font-weight:400">optional</span></label>
+      <input type="text" id="sc-competitors"  placeholder="Amplitude, Mixpanel" maxlength="160">
+    </div>
+    </div>
+    <label for="sc-email">Where should we send a copy? <span class="hint" style="display:inline;font-weight:400">optional</span></label>
+    <input type="email" id="sc-email" placeholder="you@company.com" maxlength="160" autocomplete="email">
+    <p style="margin-top:24px"><button class="btn btn-primary" type="submit" id="sc-go">Run my free check &rarr;</button></p>
+  </form>
+
+  <p class="status" id="sc-progress" hidden aria-live="polite"></p>
+  <div id="sc-result" hidden aria-live="polite"></div>
+
+  <div class="note" id="sc-about">
+    <b>What this is, and what it isn't</b>
+    <p>It asks three questions once each, on one AI assistant. That is enough to show you the shape of the
+      problem and nowhere near enough to be a measurement, so we will not give you a percentage from it.</p>
+    <p style="margin-top:10px">The $490 audit asks 40 questions, 600 times, across three assistants, compares
+      you with three competitors you name, lists every wrong thing the AI says about you, and hands you a
+      prioritised list of fixes. <a href="/#pricing">See what's in it.</a></p>
+  </div>
+  <footer>Questions at any point: <a href="mailto:mh74mad.al1@gmail.com">mh74mad.al1@gmail.com</a></footer>
+</div>
+<script>
+var API_BASE = "";
+var HAS_API = false;
+var PAGE_SUFFIX = ".html";
+var CONTACT_EMAIL = "mh74mad.al1@gmail.com";
+
+(function () {
+  var form = document.getElementById('snapform');
+  if (!form) return;
+  var btn = document.getElementById('sc-go');
+  var progress = document.getElementById('sc-progress');
+  var result = document.getElementById('sc-result');
+  var timer = null;
+
+  var STEPS = [
+    'Writing three buying questions for your category…',
+    'Asking a live AI assistant the first question…',
+    'Asking the second question…',
+    'Asking the third question…',
+    'Reading the answers and looking for your name…'
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function startProgress() {
+    var i = 0;
+    progress.hidden = false;
+    progress.textContent = STEPS[0];
+    timer = setInterval(function () {
+      i = Math.min(i + 1, STEPS.length - 1);
+      progress.textContent = STEPS[i];
+    }, 4500);
+  }
+
+  function stopProgress() { if (timer) clearInterval(timer); timer = null; progress.hidden = true; }
+
+  function fail(message) {
+    stopProgress();
+    btn.disabled = false;
+    btn.textContent = 'Try the free check again →';
+    result.hidden = false;
+    result.innerHTML =
+      '<h2>That didn’t work</h2><p>' + esc(message) + '</p>' +
+      '<p>Nothing was charged and nothing was sent. If it keeps happening, email ' +
+      '<a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a> and I’ll run the check by hand and send it back.</p>';
+  }
+
+  function render(data) {
+    stopProgress();
+    btn.disabled = false;
+    btn.textContent = 'Run it again →';
+
+    var html = '<h2>' + esc(data.headline) + '</h2>';
+    for (var i = 0; i < (data.questions || []).length; i++) {
+      var q = data.questions[i];
+      html += '<div class="rline"><span class="rdot ' + (q.named ? 'yes' : 'no') + '" aria-hidden="true">' +
+        (q.named ? '✓' : '✗') + '</span><span><strong>&ldquo;' + esc(q.question) + '&rdquo;</strong><br>' +
+        (q.named ? 'The assistant named you in this answer.'
+                 : 'The assistant did not name you. It named ' + esc(q.namedInstead || 'other companies') + ' instead.') +
+        (q.quote ? '<span class="rquote">' + esc(q.quote) + '</span>' : '') + '</span></div>';
+    }
+    html += '<p>' + esc(data.summary) + '</p>';
+    html += '<p style="margin-top:24px"><button type="submit" form="result-buy" class="btn btn-primary">Get the full audit — $490</button></p>' +
+      '<form method="POST" action="" id="result-buy"><input type="hidden" name="sku" value="audit"></form>';
+    if (data.emailed) html += '<p class="muted">A copy is on its way to ' + esc(data.emailed) + '.</p>';
+
+    result.hidden = false;
+    result.innerHTML = html;
+
+    var f = document.getElementById('result-buy');
+    if (HAS_API) {
+      f.action = (API_BASE || '') + '/api/checkout';
+    } else {
+      f.method = 'GET';
+      f.action = 'pay' + PAGE_SUFFIX;
+      f.querySelector('input[name="sku"]').name = 'plan';
+    }
+  }
+
+  if (!HAS_API) {
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    btn.disabled = true;
+    btn.textContent = 'Free check — switching on shortly';
+    progress.hidden = false;
+    progress.innerHTML = 'The free check runs on a small service that is being connected right now. It is not ' +
+      'live on this address yet. Email <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a> with your ' +
+      'company name, website and one competitor and I will run it by hand and send the result back the same day.';
+    return;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var payload = {
+      company: document.getElementById('sc-company').value.trim(),
+      domain: document.getElementById('sc-domain').value.trim(),
+      category: document.getElementById('sc-category').value.trim(),
+      competitors: document.getElementById('sc-competitors').value.trim(),
+      email: document.getElementById('sc-email').value.trim()
+    };
+    if (!payload.company || !payload.domain || !payload.category) {
+      fail('Please fill in your company name, your website and what you sell — those three are needed to write the questions.');
+      return;
+    }
+    result.hidden = true;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Checking…';
+    startProgress();
+
+    fetch((API_BASE || '') + '/api/snapshot', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (res) {
+        if (!res.ok || res.body.error) { fail(res.body && res.body.error ? res.body.error : 'The check could not be completed just now.'); return; }
+        render(res.body);
+      })
+      .catch(function () { fail('We could not reach the checking service. It is normally back within a few minutes.'); });
+  });
+})();
+</script>
+</body>
+</html>
